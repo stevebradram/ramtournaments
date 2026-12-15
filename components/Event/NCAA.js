@@ -569,7 +569,7 @@ class NCAA extends Component {
         //console.log('missing shiiit')
        this.notify('Event points not yet populated')
       }else{
-       this.openTheModal2()
+       this.openTheModal2(items)
       }
       }
      })
@@ -583,7 +583,15 @@ class NCAA extends Component {
     }*/
 
   }
-  openTheModal2=()=>{
+  openTheModal2=(items)=>{
+    // Per-game locking (matches NFLRegular): once the round has been opened (stop-edit time set to the
+    // first kickoff or later), picks stay open for every game that has not kicked off yet.
+    // A stop-edit time earlier than the first kickoff still keeps the whole round closed.
+    var nowT=new Date().getTime()
+    var theGames=Array.isArray(items)?items:[]
+    var anyUpcoming=theGames.some(function(g){return Number(g.timeInMillis||0)>nowT})
+    var kickOffs=theGames.map(function(g){return Number(g.timeInMillis||0)}).filter(function(t){return t>0})
+    var firstKickOff=kickOffs.length?Math.min.apply(null,kickOffs):0
     //console.log('this.state.theEventKey',this.state.currentSelection,this.state.theEventKey,this.state.editType)
     //console.log('this.state.theEventKey',this.state.theEventKey,this.state.editType)
     //return
@@ -592,7 +600,8 @@ class NCAA extends Component {
       if(dataSnapshot.val()==='N/A'){
         this.notify('Event pick/edit not available at the moment')
       }else{
-        if((new Date().getTime()>dataSnapshot.val())){
+        var roundWasOpened=firstKickOff>0&&Number(dataSnapshot.val())>=firstKickOff
+        if((new Date().getTime()>dataSnapshot.val())&&!(anyUpcoming&&roundWasOpened)){
           //console.log('now 005',new Date().getTime(),dataSnapshot.val())
           if(this.state.currentSelection==='finals'){
             this.notify("Event pick expired")

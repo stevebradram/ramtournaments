@@ -96,7 +96,10 @@ class DetailsModal extends Component {
     
     if (this.state.teamName.length<3){this.setState({teamNameErr:'Team Name must be 3 characters and above'});return}
     var i=0,theAmount=[]
+    var nowT = new Date().getTime()
+    var requiredCount = this.state.theItems.filter(function (it) { return (it.bet && it.bet !== '') || Number(it.timeInMillis || 0) > nowT }).length
     this.state.theItems.map((item,index)=>{
+      if ((!item.bet || item.bet === '') && Number(item.timeInMillis || 0) <= nowT) { return }
       var amount=0
       if(item.bet==='player1'){
         amount=Number(item.p1Points)
@@ -119,7 +122,7 @@ class DetailsModal extends Component {
       mySelection.push(theArr)
       //console.log('mySelection',mySelection)
       i++
-      if(i===this.state.theItems.length){
+      if(i===requiredCount){
         const sum = theAmount.reduce((partialSum, a) => partialSum + a, 0);
         //console.log('the suummmm',sum)
         this.setState({allPicked:true,mySelection:mySelection,bestPossibleScore:sum.toFixed(2)},()=>{
@@ -212,7 +215,7 @@ class DetailsModal extends Component {
     this.state.theItems.map((item,index)=>{
       //console.log('iteeem',item.id,item.bet)
       i++
-      itemsData[item.id]=item.bet
+      if (Number(item.timeInMillis || 0) > new Date().getTime()) { itemsData[item.id]=item.bet }
           if(this.state.theItems.length===i){
            
         
@@ -292,6 +295,11 @@ class DetailsModal extends Component {
     //return
     const theItems = [...this.state.theItems];
     const targetIndex = theItems.findIndex(f=>f.id===id); 
+    if (targetIndex < 0) { return }
+    if (Number(theItems[targetIndex].timeInMillis || 0) <= new Date().getTime()) {
+      this.notify('This game has locked - it already started')
+      return
+    }
     //theItems[targetIndex].bestPossibleScore = 'player1';
     if(index===0){
       theItems[targetIndex].bestPossibleScore = Number(player1Points);
@@ -362,9 +370,10 @@ class DetailsModal extends Component {
                     </div>
                     <div className={styles.listCont}>
                     <p className={styles.selectP}>Select your picks</p>
-                    <p className={styles.nbP1}>*All matches must be selected</p>
+                    <p className={styles.nbP1}>*All matches that have not started must be selected</p>
         {this.state.theItems.map((item,index)=>{
           var theId=item.id
+          var gameLocked = Number(item.timeInMillis || 0) <= new Date().getTime()
           var theBet=item.bet         
           var player1Points=item.p1Points
           var player2Points=item.p2Points
@@ -378,6 +387,7 @@ class DetailsModal extends Component {
           return(
            <div className={styles.listDiv} key={index}>
            <p className={styles.matchP}>Match #{index+1}</p>
+           {gameLocked ? <p className={styles.nbP1} style={{ color: '#CB1E31' }}>This game has locked - it already started</p> : null}
            <div id={styles.table1Div}>
                         <table className={styles.table1}>
                             <tr id={styles.table1Tr1}>
@@ -389,7 +399,7 @@ class DetailsModal extends Component {
                               var theItem=item?.split('#')
                               var selected=theItem[2]
                              //console.log('the item',item)
-                              var selectedToShow=selectedToShow=<div className={styles.boxDiv2} onClick={()=>this.selectedItems(theId,index,theBet,player1Points,player2Points)}><MdCheck color="#fff" size={15} /></div>
+                              var selectedToShow=selectedToShow=<div className={styles.boxDiv2} style={{ opacity: gameLocked ? 0.35 : 1, cursor: gameLocked ? 'not-allowed' : 'pointer' }} onClick={()=>this.selectedItems(theId,index,theBet,player1Points,player2Points)}><MdCheck color="#fff" size={15} /></div>
                               if(index===0&&selected==='player1'){
                                 selectedToShow=<div className={styles.boxDiv3}><MdCheck color="#fff" size={15} onClick={()=>this.selectedItems(theId,index,theBet,player1Points,player2Points)}/></div>
                               }
