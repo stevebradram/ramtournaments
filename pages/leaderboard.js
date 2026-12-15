@@ -262,7 +262,7 @@ class leaderboard extends Component {
            theDet['bestPossibleScore']=data.bestPossibleScore
            theDet['currentScore']=0.00
            if(sportType==="NCAAF"){
-            var theCurrentScore=Number(userBetData.firstRoundScore)+Number(userBetData.quarterFinalsScore)+Number(userBetData.semiFinalsScore)+Number(userBetData.finalsScore)
+            var theCurrentScore=Number(data.firstRoundScore)+Number(data.quarterFinalsScore)+Number(data.semiFinalsScore)+Number(data.finalsScore)
             theDet['finalsScore']=0.00
             theDet['firstRoundScore']=0.00
             theDet['quarterFinalsScore']=0.00
