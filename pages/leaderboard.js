@@ -341,7 +341,7 @@ class leaderboard extends Component {
         //console.log('hapa hakuna data 22222')
         
         var nowMillis=new Date().getTime()
-        if((theTime-nowMillis)<1200000||this.state.isAdmin){
+        if((theTime-nowMillis)<1200000||this.state.isAdmin||sportType==='NCAAF'){
           //console.log('hapa hakuna data 55555555')
           this.getNullScoreBoardData(sportType,theEventKey)
         }else{
