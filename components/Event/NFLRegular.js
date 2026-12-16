@@ -115,7 +115,7 @@ class NCAA extends Component {
     week2Time: '', week2Err: '', week3Time: '', week3Err: '', superBowlTime: '', superBowlErr: '', hasUserPicked: false, oddsUpdate: '', resultsUpdate: '', showConfirmModal: false, confirmMessage: '', confirmModalType: '',
     weekSelect: [{ id: 'WEEK 1', text: 'WEEK 2' }, { id: 'WEEK 2', text: 'WEEK 3' }, { id: 'WEEK 3', text: 'WEEK 4' }], selectedWeek: '', selectedWeek2: '', week1RoundPostTime: 0, week2RoundPostTime: 0, week3RoundPostTime: 0, week4RoundPostTime: 0, lastPostTime: 0, daysRangeModal: false,
     matchStartTime: '', matchEndTime: '', matchStartTimeErr: '', matchEndTimeErr: '', showProgressBar: false, chooseWeekErr: '', itemsToDetailsModal: [], cumulativeScore: 0, allowPicks: ['Week 2', 'Week 3', 'Week 4'], allowWeek1Pick: false, allowWeek2Pick: false, allowWeek3Pick: false, allowWeek4Pick: false,
-    eventAlreadyFilled: false, theLink: '', stopweek1RoundEdit: 0, hasUserPlayed: false, pickedId: '', selectedFruit: '', selectedWeeks: [], fromWeekTo: '', fromWeekTo2: '', theValues: '', nflModalTitle: '', toDbId: '', toDbRound: '', theScoresMenu: '',enterEventModal:false
+    eventAlreadyFilled: false, theLink: '', stopweek1RoundEdit: 0, hasUserPlayed: false, pickedId: '', selectedFruit: '', selectedWeeks: [], fromWeekTo: '', fromWeekTo2: '', theValues: '', theWeeks: '', nflModalTitle: '', toDbId: '', toDbRound: '', theScoresMenu: '',enterEventModal:false
   }
   componentDidMount = () => {
     this.checkAuth()
@@ -330,13 +330,13 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
         if (!oddsUpdate) { oddsUpdate = 'N/A' } else { oddsUpdate = new Date(oddsUpdate).toLocaleString() }
         if (!resultsUpdate) { resultsUpdate = 'N/A' } else { resultsUpdate = new Date(resultsUpdate).toLocaleString() }
 
-        theEvents = { id: key, time: time, title: title, sportType: sportType, endTime: endTime, theData: theData, oddsUpdate: oddsUpdate, resultsUpdate: resultsUpdate, stopweek1RoundEdit, theValues: theValues }
+        theEvents = { id: key, time: time, title: title, sportType: sportType, endTime: endTime, theData: theData, oddsUpdate: oddsUpdate, resultsUpdate: resultsUpdate, stopweek1RoundEdit, theValues: theValues, theWeeks: theWeeks }
         allGames.push(theEvents)
 
         if (gamesCount === i) {
           //console.log('zoote', allGames)
-          var theEventTitle = '', theEventKey = '', theEventTime = 0, oddsUpdate = '', resultsUpdate = '', stopweek1RoundEdit = '', theValues = ''
-          if (allGames.length > 0) { allGames = allGames.sort((a, b)=> b.time - a.time ) ; var pinHomeId = this.pinnedHomeIdVal; if (pinHomeId) { var pI = allGames.findIndex(function (g) { return g.id === pinHomeId }); if (pI > 0) { var pEv = allGames.splice(pI, 1)[0]; allGames.unshift(pEv) } }; theEventTitle = allGames[0]['title']; theEventKey = allGames[0]['id'], theEventTime = allGames[0]['endTime'], currentSelection = allGames[0]['currentSelection'], endTime = allGames[0]['endTime'], oddsUpdate = allGames[0]['oddsUpdate'], resultsUpdate = allGames[0]['resultsUpdate'], stopweek1RoundEdit = allGames[0]['stopweek1RoundEdit'], theValues = allGames[0]['theValues'] }
+          var theEventTitle = '', theEventKey = '', theEventTime = 0, oddsUpdate = '', resultsUpdate = '', stopweek1RoundEdit = '', theValues = '', theWeeks = ''
+          if (allGames.length > 0) { allGames = allGames.sort((a, b)=> b.time - a.time ) ; var pinHomeId = this.pinnedHomeIdVal; if (pinHomeId) { var pI = allGames.findIndex(function (g) { return g.id === pinHomeId }); if (pI > 0) { var pEv = allGames.splice(pI, 1)[0]; allGames.unshift(pEv) } }; theEventTitle = allGames[0]['title']; theEventKey = allGames[0]['id'], theEventTime = allGames[0]['endTime'], currentSelection = allGames[0]['currentSelection'], endTime = allGames[0]['endTime'], oddsUpdate = allGames[0]['oddsUpdate'], resultsUpdate = allGames[0]['resultsUpdate'], stopweek1RoundEdit = allGames[0]['stopweek1RoundEdit'], theValues = allGames[0]['theValues'], theWeeks = allGames[0]['theWeeks'] }
         }
         var expired = false
         if ((theEventTime - new Date().getTime()) < 86400000) {
@@ -346,7 +346,7 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
         if (week2RoundPostTime) { this.setState({ isWeek2DataAvailable: true, editType: 'stopweek2RoundEdit' }) }
         if (week3RoundPostTime) { this.setState({ isWeek3DataAvailable: true, editType: 'stopweek3RoundEdit' }) }
         if (week4RoundPostTime) { this.setState({ isWeek4DataAvailable: true, editType: 'stopweek4RoundEdit' }) }
-        this.setState({ allEvents: allGames, theEventTitle, theEventKey, theEventTime, currentSelection: 'week1Round', expired, endTime, oddsUpdate, resultsUpdate, stopweek1RoundEdit, theValues }, () => {
+        this.setState({ allEvents: allGames, theEventTitle, theEventKey, theEventTime, currentSelection: 'week1Round', expired, endTime, oddsUpdate, resultsUpdate, stopweek1RoundEdit, theValues, theWeeks }, () => {
           this.getNFLMatches(userId)
           this.checkLink(userId)
           var theScoresMenu = theValues?.split('|')
@@ -520,8 +520,8 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
 
     })
   }
-  loadOtherEvent = async (theEventKey, theEventTitle, oddsUpdate, resultsUpdate, stopweek1RoundEdit, theValues) => {
-    this.setState({ oddsUpdate, resultsUpdate, stopweek1RoundEdit, theValues })
+  loadOtherEvent = async (theEventKey, theEventTitle, oddsUpdate, resultsUpdate, stopweek1RoundEdit, theValues, theWeeks) => {
+    this.setState({ oddsUpdate, resultsUpdate, stopweek1RoundEdit, theValues, theWeeks })
     var eventsInfo = firebase.database().ref('/theEvents/eventsIds/' + theEventKey + '/time')
     //console.log('rrrrr', theEventKey, theEventTitle, currentSelection, oddsUpdate, resultsUpdate, stopweek1RoundEdit)
     //return
@@ -1803,7 +1803,7 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
                   theTitle = 'NFL 2025 SEASON Wk1-Wk3'
                 }
             return (
-              <div className={style.headList} key={index} style={{ color: theColor, borderColor: theColor }} onClick={() => this.loadOtherEvent(item.id, item.title, item.oddsUpdate, item.resultsUpdate, item.stopweek1RoundEdit, item.theValues)}>
+              <div className={style.headList} key={index} style={{ color: theColor, borderColor: theColor }} onClick={() => this.loadOtherEvent(item.id, item.title, item.oddsUpdate, item.resultsUpdate, item.stopweek1RoundEdit, item.theValues, item.theWeeks)}>
                 <div><p className={style.headListP1}>{theTitle}</p>
                   <div className={style.headListDiv2}><p className={style.headListP2}>{eventTime}</p>
                     <p style={{ marginLeft: 2, marginRight: 2 }}>-</p>
@@ -1906,8 +1906,9 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
             var theArr = 'week' + theIndex + 'RoundArray'
             var theWeekEdit = 'stopweek' + theIndex + 'RoundEdit'
             var theScoresMenu = 'Week ' + item + ' Round'
+            var theWeekLabel = (this.state.theWeeks?.split('|')[index] || ('WEEK ' + item)).toUpperCase()
             return (
-              <p key={index} id={this.state.theMenu === theMenu ? style.playerP2 : style.playerP} onClick={() => this.selectEvent(theMenu, this.state[theArr], theWeekEdit, theScoresMenu)}>{'WEEK ' + item}</p>
+              <p key={index} id={this.state.theMenu === theMenu ? style.playerP2 : style.playerP} onClick={() => this.selectEvent(theMenu, this.state[theArr], theWeekEdit, theScoresMenu)}>{theWeekLabel}</p>
             )
           })}
           {/*this.state.week1RoundArray.length ? <p id={this.state.theMenu === 'week1Round' ? style.playerP2 : style.playerP} onClick={() => this.selectEvent('week1Round', this.state.week1RoundArray, 'stopweek1RoundEdit')}>WEEK 2</p> : null}
