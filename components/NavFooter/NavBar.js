@@ -360,6 +360,11 @@ class NavBar extends Component {
                     {this.state.showFriendsNot ? <p>1</p> : null}
                     <BsPersonFillAdd size={24} className={styles.mesoIc} />
                   </div></div>
+                  {this.state.myFlocks.length > 0 ?
+                  <div className={styles.logDmesoDiv} title='Share your flock invite link' onClick={() => this.setState({ showFlockLinks: true })}>
+                  <div className={styles.logDmesoDiv2}>
+                    <FaShareAlt size={20} className={styles.mesoIc} />
+                  </div></div> : null}
                   <div className={styles.logDmesoDiv} onClick={() => this.setState({ showMessages: false, showChats: true })}>
                   <div className={styles.logDmesoDiv2}>
                     {this.state.showMessageNot ? <p>1</p> : null}
@@ -404,6 +409,7 @@ class NavBar extends Component {
                   <FaShareAlt className={styles.flockShareSvg} />
                   <span className={styles.flockShareText}>Share my flock</span>
                 </span> : null}
+              {/* the same dialog is also reachable from the share icon in the top icon row */}
               {/*<p className={styles.flockDivP2}>Invite Your Friends</p>*/}
             </div>
             <div className={styles.flockDiv2}>
