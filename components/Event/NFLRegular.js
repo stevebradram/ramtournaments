@@ -1725,7 +1725,7 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
       var theWeek=''
       if(this.state.theEventTitle==='NFL REGULAR  2025'){
         titleToShow='NFL 2025 SEASON Wk1-Wk3'
-      }else{
+      }else if(this.state.theEventTitle.indexOf('REGULAR') >= 0){
         titleToShow=titleToShow?.split(' ')
     if(titleToShow[3]){theWeek=' '+titleToShow[3]}
       titleToShow=titleToShow[0]+' '+titleToShow[2]+' SEASON '+theWeek}
@@ -1795,10 +1795,12 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
             }
             var theTitle = item.title
            
-                theTitle = theTitle.replace('REGULAR', '')
-                theTitle = theTitle.replace(/ {2}/g, " ");
-                var theTitleSplit = theTitle?.split(' ')
-                theTitle = theTitleSplit[0] + ' ' + theTitleSplit[1] + ' SEASON ' + theTitleSplit[2]
+                if (theTitle.indexOf('REGULAR') >= 0) {
+                  theTitle = theTitle.replace('REGULAR', '')
+                  theTitle = theTitle.replace(/ {2}/g, " ");
+                  var theTitleSplit = theTitle?.split(' ')
+                  theTitle = theTitleSplit[0] + ' ' + theTitleSplit[1] + ' SEASON ' + theTitleSplit[2]
+                }
                 if (item.title === 'NFL REGULAR  2025') {
                   theTitle = 'NFL 2025 SEASON Wk1-Wk3'
                 }
