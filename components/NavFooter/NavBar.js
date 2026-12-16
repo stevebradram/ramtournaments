@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import styles from './NavBar.module.scss'
 import { MdFlight, MdCardTravel, MdFlightTakeoff, MdClose, MdPersonAddAlt } from "react-icons/md";
-import { FaSearch, FaHome, FaCarAlt, FaFacebook, FaInstagram, FaTwitterSquare, FaYoutubeSquare, FaBars } from "react-icons/fa";
+import { FaSearch, FaHome, FaCarAlt, FaFacebook, FaInstagram, FaTwitterSquare, FaYoutubeSquare, FaBars, FaShareAlt } from "react-icons/fa";
 import { IoPersonCircle } from "react-icons/io5";
 import { AiFillMessage } from "react-icons/ai";
 import { IoMdPersonAdd } from "react-icons/io";
@@ -48,6 +48,7 @@ class NavBar extends Component {
       showEventCreator: true,
       theCount: 0,
       isAdmin: false,myUserId:'',
+      myFlocks: [], showFlockLinks: false, copiedFlock: '',
       countdownStart: 1741960288732,
       countdownStop: 1742487300000,
       theNotification: '',
@@ -124,6 +125,7 @@ class NavBar extends Component {
         this.getUserInfo(userId)
         //console.log('the user info', user)
         this.setState({ isAdmin: true,myUserId:userId})
+        this.getMyFlocks(userId)
         if (user.uid === 'iHA7kUpK4EdZ7iIUUV0N7yvDM5G3' || user.uid === 'zZTNto5p3XVSLYeovAwWXHjvkN43' || user.uid === 'vKBbDsyLvqZQR1UR39XIJQPwwgq1' || user.uid === 'qXeqfrI5VNV7bPMkrzl0QsySmoi2') {
           this.setState({ isAdmin: true })
         }
@@ -145,6 +147,45 @@ class NavBar extends Component {
         localStorage.set('loggedIn', 'false');
       }
     })
+  }
+  getMyFlocks = (userId) => {
+    if (!userId) { return }
+    var myFlocksRef = firebase.database().ref('/users/' + userId + '/flockData/flockNames/')
+    myFlocksRef.once('value', dataSnapshot => {
+      if (!dataSnapshot.exists()) { this.setState({ myFlocks: [] }); return }
+      var theFlocks = []
+      dataSnapshot.forEach(data => {
+        var theData = data.val() || {}
+        if (theData.link && theData.name) {
+          theFlocks.push({ eventId: data.key, name: String(theData.name).split('|').join(' ').trim(), link: theData.link, title: data.key })
+        }
+      })
+      if (theFlocks.length === 0) { this.setState({ myFlocks: [] }); return }
+      var done = 0
+      var theNow = new Date().getTime()
+      theFlocks.forEach(item => {
+        firebase.database().ref('/theEvents/eventsIds/' + item.eventId).once('value', snap => {
+          var theEvent = snap.val() || {}
+          if (theEvent.title) { item.title = theEvent.title }
+          item.endTime = theEvent.endTime
+          done = done + 1
+          if (done === theFlocks.length) {
+            var liveFlocks = theFlocks.filter(one => !one.endTime || one.endTime > theNow)
+            liveFlocks.sort((a, b) => (a.endTime || 0) - (b.endTime || 0))
+            this.setState({ myFlocks: liveFlocks })
+          }
+        })
+      })
+    })
+  }
+  copyFlockLink = (item) => {
+    try {
+      navigator.clipboard.writeText(item.link)
+      this.setState({ copiedFlock: item.eventId })
+      setTimeout(() => { this.setState({ copiedFlock: '' }) }, 2000)
+    } catch (error) {
+      toast.info('Select the link above and copy it')
+    }
   }
   checkNotifications = () => {
     var chatNotRef = firebase.database().ref('/messaging/notifications/' + this.state.myUserId + '/messages/')
@@ -358,6 +399,11 @@ class NavBar extends Component {
           {this.state.isLogged && this.state.showEventCreator ? <div className={styles.flockDiv} >
             <div className={styles.flockDiv1} >
               <p className={styles.flockDivP1} onClick={() => this.setState({ createLeagueModal: true })}>Create Flock & invite your friends</p>
+              {this.state.myFlocks.length > 0 ?
+                <span className={styles.flockShareIcon} title='Share your flock invite link' onClick={() => this.setState({ showFlockLinks: true })}>
+                  <FaShareAlt className={styles.flockShareSvg} />
+                  <span className={styles.flockShareText}>Share my flock</span>
+                </span> : null}
               {/*<p className={styles.flockDivP2}>Invite Your Friends</p>*/}
             </div>
             <div className={styles.flockDiv2}>
@@ -386,6 +432,23 @@ class NavBar extends Component {
           <LogIn onClick={() => this.handleChildClick} />
         </div> : null}
         {this.state.progress ? <ProgressBar message='Logging Out' /> : null}
+        {this.state.isLogged && this.state.showFlockLinks ? <div className={styles.createLeagueModal} onClick={e => e.currentTarget === e.target && this.setState({ showFlockLinks: false })}>
+          <div className={styles.flockLinkBox}>
+            <div className={styles.flockLinkHead}>
+              <p className={styles.flockLinkTitle}>Share your flock</p>
+              <span className={styles.flockLinkClose} onClick={() => this.setState({ showFlockLinks: false })}>{'×'}</span>
+            </div>
+            <p className={styles.flockLinkIntro}>Send this link to anyone you want to join you. They tap it, confirm, and they are in your flock.</p>
+            {this.state.myFlocks.map((item, index) =>
+              <div className={styles.flockLinkRow} key={index}>
+                <p className={styles.flockLinkName}>{item.name}</p>
+                <p className={styles.flockLinkEvent}>{item.title}</p>
+                <p className={styles.flockLinkUrl}>{item.link}</p>
+                <button className={styles.flockLinkBtn} onClick={() => this.copyFlockLink(item)}>{this.state.copiedFlock === item.eventId ? 'Copied!' : 'Copy link'}</button>
+              </div>
+            )}
+          </div>
+        </div> : null}
         {this.state.isLogged && this.state.createLeagueModal ? <div className={styles.createLeagueModal} onClick={e => e.currentTarget === e.target && this.setState({ createLeagueModal: false })} ><CreateLeagueModal onClick={this.handleChildClick} /></div> : null}
         {this.state.isLogged && this.state.showChats ? <div className={styles.chatModal} onClick={() => this.setState({ showChats: false })}><Chats onClick={this.handleChatsClick} theData={this.state.theData} from={this.state.from} /></div> : null}
         {this.state.isLogged && this.state.showMessages ? <div className={styles.chatModal} onClick={() => this.setState({ showMessages: false })}><Messages onClick={this.handleChatsClick} theData={this.state.theData} from={this.state.from} /></div> : null}
