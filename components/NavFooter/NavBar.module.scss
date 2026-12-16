@@ -375,7 +375,10 @@ position: relative;
 }
 .navDiv3{
     margin-left: 50px;
+    margin-right: 24px;
     display: flex;
+    align-items: center;
+    gap: 40px;
     //margin-right: 10%;
 }
 .optionsIcon{
@@ -394,10 +397,10 @@ position: relative;
     text-decoration: none;
     color: $blackish;
     cursor: pointer;
-    margin-left: 25px;
     font-weight: 600;
     font-size: 18px;
-    
+    white-space: nowrap;
+
 }
 .navMainLi:hover{
     color:$orangeColor;
@@ -556,13 +559,16 @@ text-decoration: none;
     }
 }
 @media all and (max-width: 1100px) {
+    .navDiv3{
+        gap: 16px;
+    }
     .navMainLi{
         margin-left: 0px;
         font-size: 14px;
-        padding-right: 8px;
-        padding-left: 8px;
+        padding-right: 0px;
+        padding-left: 0px;
     }
-   
+
 }
 @media all and (max-width: 950px) {
     .navDiv{
