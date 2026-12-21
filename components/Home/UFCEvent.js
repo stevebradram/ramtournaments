@@ -288,7 +288,7 @@ class UFCEvent extends Component {
 
     };
     var theTitle = this.state.theEventTitle
-    if (this.state.sportType === 'NFLRegular') {
+    if (this.state.sportType === 'NFLRegular' && (theTitle || '').indexOf('REGULAR') >= 0) {
       theTitle = theTitle.replace('REGULAR', '')
       theTitle = theTitle.replace(/ {2}/g, " ");
       var theTitleSplit = theTitle?.split(' ')
@@ -340,7 +340,8 @@ class UFCEvent extends Component {
             } else if (this.state.sportType === 'NFL') {
               homeTeam = item.player1, awayTeam = item.player2, theEvent = 'NFL ' + item.matchType
             } else if (this.state.sportType === 'NFLRegular') {
-              homeTeam = item.player1, awayTeam = item.player2, theEvent = 'Week 1 Match ' + (index + 1)
+              var theRoundNo = parseInt(String(this.state.currentSelection || 'week1Round').replace('week', '').replace('Round', ''), 10) || 1
+              homeTeam = item.player1, awayTeam = item.player2, theEvent = 'Week ' + theRoundNo + ' Match ' + (index + 1)
             }
             else { homeTeam = item.fighter1Name, awayTeam = item.fighter2Name, theEvent = 'RAM UFC ' + item.match }
             var matchTime = ''
