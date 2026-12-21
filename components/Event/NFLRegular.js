@@ -346,11 +346,13 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
         if (week2RoundPostTime) { this.setState({ isWeek2DataAvailable: true, editType: 'stopweek2RoundEdit' }) }
         if (week3RoundPostTime) { this.setState({ isWeek3DataAvailable: true, editType: 'stopweek3RoundEdit' }) }
         if (week4RoundPostTime) { this.setState({ isWeek4DataAvailable: true, editType: 'stopweek4RoundEdit' }) }
-        this.setState({ allEvents: allGames, theEventTitle, theEventKey, theEventTime, currentSelection: 'week1Round', expired, endTime, oddsUpdate, resultsUpdate, stopweek1RoundEdit, theValues, theWeeks }, () => {
+        var theDefaultRound = /^week[1-4]Round$/.test(currentSelection || '') ? currentSelection : 'week1Round'
+        var theRoundIdx = parseInt(theDefaultRound.replace('week', '').replace('Round', ''), 10) || 1
+        this.setState({ allEvents: allGames, theEventTitle, theEventKey, theEventTime, currentSelection: theDefaultRound, theMenu: theDefaultRound, editType: 'stop' + theDefaultRound + 'Edit', expired, endTime, oddsUpdate, resultsUpdate, stopweek1RoundEdit, theValues, theWeeks }, () => {
           this.getNFLMatches(userId)
           this.checkLink(userId)
-          var theScoresMenu = theValues?.split('|')
-          theScoresMenu = 'Week ' + theScoresMenu[0] + ' Round'
+          var theVals = theValues?.split('|')
+          var theScoresMenu = 'Week ' + ((theVals && theVals[theRoundIdx - 1]) || (theVals && theVals[0])) + ' Round'
           this.setState({ theScoresMenu: theScoresMenu })
         })
       })
@@ -359,7 +361,7 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
   getNFLMatches = async (userId, theValues) => {
 
     allMatches = []
-    this.setState({ week1RoundArray: [], week2RoundArray: [], week3RoundArray: [], finalArray: [], theMenu: 'week1Round', dataAvailable: false, currentEventUserInfo: {} })
+    this.setState({ week1RoundArray: [], week2RoundArray: [], week3RoundArray: [], finalArray: [], theMenu: (this.state.currentSelection || 'week1Round'), dataAvailable: false, currentEventUserInfo: {} })
     var userInfoDb = firebase.database().ref('/theEvents/NFLRegular/').child(this.state.theEventKey)
     this.checkForPicks(this.state.theEventKey)
     userInfoDb.once('value', dataSnapshot => {
