@@ -66,8 +66,9 @@ class UFCEvent extends Component {
       var time = theData.time
       var theEventTitle = theData.title
       var sportType = theData.sportType
+      var currentSelection = theData.currentSelection
       //var theItem={id:key,time:time,title:title,sportType: sportType, endTime: endTime}
-      this.setState({ theEventTitle, theEventKey, time, endTime, sportType }, () => {
+      this.setState({ theEventTitle, theEventKey, time, endTime, sportType, currentSelection }, () => {
         //console.log('items', theEventTitle, theEventKey, time, endTime, sportType)
         if (sportType === 'NCAAF') {
           this.getNCAAFMatches()
@@ -235,7 +236,8 @@ class UFCEvent extends Component {
   getNFLRegularMatches = () => {
     var theItems = [], v = 0
     var userInfoDb = firebase.database().ref('/theEvents/NFLRegular/').child(this.state.theEventKey)
-    userInfoDb.child('week1Round').once('value', dataSnapshot => {
+    var theRound = /^week[1-4]Round$/.test(this.state.currentSelection || '') ? this.state.currentSelection : 'week1Round'
+    userInfoDb.child(theRound).once('value', dataSnapshot => {
       var firstRoundCount = dataSnapshot.numChildren()
       //console.log('firstRoundCount', firstRoundCount)
       dataSnapshot.forEach((data) => {
