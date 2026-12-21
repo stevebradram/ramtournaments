@@ -330,7 +330,7 @@ if (await confirm({ confirmation: 'Do you really want to delete this item?' })) 
         if (!oddsUpdate) { oddsUpdate = 'N/A' } else { oddsUpdate = new Date(oddsUpdate).toLocaleString() }
         if (!resultsUpdate) { resultsUpdate = 'N/A' } else { resultsUpdate = new Date(resultsUpdate).toLocaleString() }
 
-        theEvents = { id: key, time: time, title: title, sportType: sportType, endTime: endTime, theData: theData, oddsUpdate: oddsUpdate, resultsUpdate: resultsUpdate, stopweek1RoundEdit, theValues: theValues, theWeeks: theWeeks }
+        theEvents = { id: key, time: time, title: title, sportType: sportType, endTime: endTime, theData: theData, oddsUpdate: oddsUpdate, resultsUpdate: resultsUpdate, stopweek1RoundEdit, theValues: theValues, theWeeks: theWeeks, currentSelection: currentSelection }
         allGames.push(theEvents)
 
         if (gamesCount === i) {
